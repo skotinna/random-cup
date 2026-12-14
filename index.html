@@ -122,8 +122,8 @@ input:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // ===== НАСТРОЙКИ: вставь свои данные из Firebase (см. README.md) =====
-const FIREBASE_CONFIG={apiKey:"ВСТАВЬ",authDomain:"ВСТАВЬ.firebaseapp.com",projectId:"ВСТАВЬ",appId:"ВСТАВЬ"};
-const ADMIN_EMAIL="ВСТАВЬ_СВОЙ_EMAIL";
+const FIREBASE_CONFIG={apiKey:"AIzaSyCLsmicIy8rtnBYu6HPKFFXSX9rghhMgag",authDomain:"random-cup-95196.firebaseapp.com",projectId:"random-cup-95196",appId:"1:534586395835:web:b6791bd22a8a80a21dad9e"};
+const ADMIN_EMAIL="nik.mishyk454@gmail.com";
 // =====================================================================
 const S={tab:'bracket',draft:{},sent:false,msg:'',confirm:''};
 let db=null,admin=false,ready=false,fail=false;
@@ -255,7 +255,7 @@ function render(){
  tabs.replaceChildren(...items.map(([id,l])=>h('button',{class:S.tab===id?'on':'',onclick:()=>{S.tab=id;S.msg='';render()}},l)));
  let v;
  if(!ready)v=h('div',{class:'empty'},'Загрузка…');
- else if(fail||!db)v=h('div',{class:'empty'},'Нет подключения к базе данных. Проверь настройки Firebase в index.html.');
+ else if(fail||!db)v=h('div',{class:'empty'},'Нет подключения к базе данных. Проверь настройки Firebase в index.html.'+(S.err?' Код ошибки: '+S.err:''));
  else v=S.tab==='login'&&!admin?vLogin():S.tab==='admin'&&admin?vAdmin():S.tab==='now'?vNow2():S.tab==='players'?vPlayers():S.tab==='rules'?vRules():S.tab==='apply'?vApply():vMain();
  view.replaceChildren(v);
  if(k){const n=view.querySelector('[data-k="'+k+'"]');if(n){n.focus();try{n.setSelectionRange(ss,ss)}catch(e){}}}
@@ -263,16 +263,16 @@ function render(){
 render();
 setTimeout(()=>{if(!ready){ready=true;fail=true;render()}},10000);
 (async()=>{
- if(FIREBASE_CONFIG.apiKey.startsWith('ВСТАВЬ')){ready=true;fail=true;render();return}
+ if(FIREBASE_CONFIG.apiKey.startsWith('ВСТАВЬ')){S.err='config-not-filled';ready=true;fail=true;render();return}
  let fdb;
- try{firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore();window.auth=firebase.auth()}catch(e){ready=true;fail=true;render();return}
+ try{firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore();window.auth=firebase.auth()}catch(e){S.err='init: '+(e.message||e);ready=true;fail=true;render();return}
  db={doc:p=>({set:v=>fdb.doc(p).set(v),delete:()=>fdb.doc(p).delete()}),collection:n=>({add:v=>fdb.collection(n).add(v)})};
  let unsubA=null;
  auth.onAuthStateChanged(u=>{admin=!!(u&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());
   if(unsubA){unsubA();unsubA=null}A=[];
   if(admin)unsubA=fdb.collection('applications').onSnapshot(s=>{A=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.t-b.t);render()},()=>{});
   if(admin&&S.tab==='login')S.tab='admin';if(!admin&&S.tab==='admin')S.tab='bracket';S.msg='';render()});
- fdb.doc('cup/main').onSnapshot(s=>{if(s.exists){T={...T,...s.data()};T.m=fix(T.m||[])}ready=true;fail=false;render()},()=>{ready=true;fail=true;render()});
+ fdb.doc('cup/main').onSnapshot(s=>{if(s.exists){T={...T,...s.data()};T.m=fix(T.m||[])}ready=true;fail=false;render()},e=>{S.err=e.code||String(e);ready=true;fail=true;render()});
  fdb.collection('players').onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.t-b.t);render()},()=>{});
 })();
 </script>
