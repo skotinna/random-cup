@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>1X1 Random Cup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--line:#e0dbd2;--tx:#17151a;--mut:#6f6a73;--ac:#e8451e;--act:#fff;--win:#fdeee9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0e13;--card:#19171f;--line:#2b2833;--tx:#f2eff6;--mut:#9a95a3;--ac:#ff5a36;--act:#fff;--win:#2a1a17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0e13;--card:#19171f;--line:#2b2833;--tx:#f2eff6;--mut:#9a95a3;--ac:#ff5a36;--act:#fff;--win:#2a1a17;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+.hero{padding:28px 0 8px}
+.tag{display:inline-block;background:var(--ac);color:var(--act);font:700 12px/1 Oswald,Impact,sans-serif;letter-spacing:.12em;padding:6px 10px;border-radius:4px}
+h1{font:700 clamp(38px,9vw,76px)/1 Oswald,Impact,sans-serif;text-transform:uppercase;margin:12px 0 6px;letter-spacing:.01em}
+h2,h3{font-family:Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px}
+.mut{color:var(--mut)}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);margin-top:6px}
+.meta b{color:var(--tx)}
+nav{display:flex;gap:6px;overflow-x:auto;margin:20px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:600 15px Oswald,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;max-width:560px}
+.stack{display:grid;gap:16px}.stack .card{max-width:none}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:10px}
+.bracket{display:flex;gap:28px;overflow-x:auto;padding:4px 0 16px}
+.col{min-width:210px;display:flex;flex-direction:column}
+.col h3{font-size:14px;color:var(--mut)}
+.ms{display:flex;flex-direction:column;justify-content:space-around;gap:14px;flex:1}
+.match{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.slot{padding:9px 12px;border-left:4px solid transparent;font-weight:600;min-height:40px}
+.slot+.slot{border-top:1px solid var(--line)}
+.slot.tbd{color:var(--mut);font-weight:400;font-style:italic}
+.slot.win{border-left-color:var(--ac);background:var(--win)}
+.slot.lose{color:var(--mut);text-decoration:line-through}
+.slot.pick{cursor:pointer}.slot.pick:hover{background:var(--win)}
+.champ{font:700 22px Oswald,sans-serif;text-transform:uppercase;margin-bottom:16px;padding:14px 18px;border:2px solid var(--ac);border-radius:10px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.chip i{font:700 14px Oswald,sans-serif;color:var(--ac);font-style:normal;min-width:26px}
+.chip span{flex:1;font-weight:600;overflow-wrap:anywhere}
+.f{display:grid;gap:6px;margin-bottom:14px;font-weight:600;font-size:14px}
+input,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:80px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+.chk{display:flex;gap:10px;align-items:center;margin-bottom:14px}.chk input{width:auto}
+.btn{background:var(--ac);color:var(--act);border:0;border-radius:8px;padding:10px 18px;font:600 15px Oswald,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.btn.g{background:none;color:var(--tx);border:1px solid var(--line)}
+.btn.s{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1;min-width:160px}
+.app{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.err{color:var(--ac);margin:10px 0 0}
+.big{font:700 56px/1 Oswald,Impact,sans-serif;color:var(--ac)}.big span{font:500 16px system-ui,sans-serif;color:var(--mut)}
+.pr{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.pr b{font:700 28px Oswald,sans-serif;color:var(--ac);min-width:64px}
+.rules{margin:0;padding-left:20px}.rules li{margin-bottom:8px}
+.tree{display:flex;gap:28px;align-items:stretch;overflow-x:auto;padding:28px 4px 24px}
+.tree .match{position:relative;width:150px;overflow:visible}
+.tree .slot{min-height:32px;padding:6px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree .slot:first-child{border-radius:7px 7px 0 0}.tree .slot:last-child{border-radius:0 0 7px 7px}
+.bcol{display:flex;flex-direction:column;justify-content:space-around}
+.cell{flex:1;display:flex;align-items:center;min-height:76px}
+.pair{flex:1;display:flex;flex-direction:column;position:relative}
+.pair::after{content:"";position:absolute;top:25%;bottom:25%;right:-14px;width:14px;border:2px solid var(--mut);border-left:0}
+.pair.R::after{right:auto;left:-14px;border:2px solid var(--mut);border-right:0}
+.tree .sl::before,.tree .sr::after{content:"";position:absolute;top:50%;width:14px;border-top:2px solid var(--mut)}
+.tree .sl::before{left:-14px}.tree .sr::after{right:-14px}
+.fcol .match{width:170px;border-color:var(--ac)}
+.fw{position:relative}.lbl{position:absolute;bottom:100%;left:0;right:0;text-align:center;font:700 13px Oswald,sans-serif;letter-spacing:.12em;color:var(--ac);margin-bottom:8px;text-transform:uppercase}
+.wrap{max-width:1400px}
+.tree{--g:clamp(10px,1.6vw,28px);gap:var(--g);width:100%;padding:24px 0 12px}
+.bcol{flex:1 1 0;min-width:0}.fcol{flex:1.2 1 0}
+.tree .match,.fcol .match{width:100%}
+.tree .slot{min-height:0;line-height:clamp(18px,2vw,26px);padding:0 clamp(3px,.7vw,10px);font-size:clamp(8px,1.05vw,14px)}
+.cell{min-height:clamp(40px,5.2vw,60px)}
+.pair::after{right:calc(var(--g)/-2);width:calc(var(--g)/2)}
+.pair.R::after{right:auto;left:calc(var(--g)/-2);width:calc(var(--g)/2)}
+.tree .sl::before,.tree .sr::after{width:calc(var(--g)/2)}
+.tree .sl::before{left:calc(var(--g)/-2)}.tree .sr::after{right:calc(var(--g)/-2)}
+.lbl{font-size:clamp(9px,1.1vw,13px)}
+.fw{width:100%}.bcol{position:relative}.tree{padding-top:34px}
+.rl{position:absolute;bottom:100%;left:0;right:0;padding-bottom:8px;text-align:center;font:700 clamp(8px,1vw,12px) Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcol .rl{color:var(--ac)}
+.rhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}.rhead h2{font-size:34px;margin:0}
+.duels{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.duel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.duel .st{font:600 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}.duel .st.live{color:var(--ac)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.vs i{font:700 14px Oswald,sans-serif;color:var(--mut);font-style:normal}
+.ps{padding:14px 8px;text-align:center;font-weight:700;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.ps.win{border-color:var(--ac);background:var(--win)}.ps.lose{color:var(--mut);text-decoration:line-through}.ps.pick{cursor:pointer}.ps.pick:hover{background:var(--win)}
+.yel{background:#ffd60a;color:#1a1500;border-radius:14px;padding:clamp(18px,4vw,40px);text-align:center}
+.yt{font:700 clamp(26px,5vw,48px)/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;margin-bottom:22px}
+.yvs{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(8px,2vw,24px);align-items:center}
+.yvs i{font:700 clamp(22px,4vw,40px) Oswald,sans-serif;font-style:normal}
+.yp{background:#fff;color:#111;border-radius:12px;padding:clamp(18px,4vw,44px) 10px;font:700 clamp(18px,3.6vw,38px)/1.15 Oswald,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.yp.w{background:#1f9d55;color:#fff}.yp.l{background:#d64545;color:#fff}.yp.pick{cursor:pointer}
+.yw{margin-top:22px;font:600 18px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.mrow{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.tree .slot{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tg{flex:none;font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tree .slot.win{background:#1f9d55;color:#fff;border-left-color:#14783f}
+.tree .slot.lose{background:#d64545;color:#fff;text-decoration:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.md{background:var(--card);border:3px solid #ffd60a;border-radius:14px;padding:28px;max-width:520px;width:100%;text-align:center}
+.md h2{font-size:34px}.md p{font-size:18px}
+.md .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.btn.big{padding:18px 12px;font-size:20px;overflow-wrap:anywhere}.btn.ok{background:#1f9d55;color:#fff}.btn.no{background:#d64545;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><span class="tag">RANDOM CUP</span><h1 id="t">1X1 Random Cup</h1><div class="meta" id="meta"></div><p class="mut" id="desc"></p></header>
+  <nav id="tabs"></nav>
+  <main id="view"></main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== НАСТРОЙКИ: вставь свои данные из Firebase (см. README.md) =====
+const FIREBASE_CONFIG={apiKey:"ВСТАВЬ",authDomain:"ВСТАВЬ.firebaseapp.com",projectId:"ВСТАВЬ",appId:"ВСТАВЬ"};
+const ADMIN_EMAIL="ВСТАВЬ_СВОЙ_EMAIL";
+// =====================================================================
+const S={tab:'bracket',draft:{},sent:false,msg:'',confirm:''};
+let db=null,admin=false,ready=false,fail=false;
+let T={name:'1X1 Random Cup',date:'',desc:'',open:true,m:[]},P=[],A=[];
+const view=document.getElementById('view'),tabs=document.getElementById('tabs');
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else if(k==='checked'||k==='disabled')e[k]=v;else e.setAttribute(k,v)}e.append(...c.flat().filter(x=>x!=null&&x!==false));return e};
+const D=(k,d)=>S.draft[k]??d??'';
+const field=(l,k,t='input',d)=>h('label',{class:'f'},l,h(t,{'data-k':k,value:D(k,d),oninput:e=>S.draft[k]=e.target.value}));
+const cbtn=(id,l,fn,cls='btn')=>h('button',{class:cls,onclick:()=>{if(S.confirm===id){S.confirm='';fn()}else{S.confirm=id;render();setTimeout(()=>{if(S.confirm===id){S.confirm='';render()}},3000)}}},S.confirm===id?'Точно? Нажми ещё раз':l);
+const rn=d=>d===0?'Финал':d===1?'Полуфинал':'1/'+2**d+' финала';
+
+function fix(m){const R=Math.max(0,...m.map(x=>x.r));const g=(r,i)=>m.find(x=>x.r===r&&x.i===i);
+ for(let r=1;r<=R;r++)m.filter(x=>x.r===r).forEach(x=>{const p=g(r-1,2*x.i),q=g(r-1,2*x.i+1);x.a=p?p.w:null;x.b=q?q.w:null;if(x.w!==x.a&&x.w!==x.b)x.w=null});return m}
+const saveT=()=>db.doc('cup/main').set({name:T.name,date:T.date,desc:T.desc,open:T.open,m:T.m,cur:T.cur||null}).catch(()=>{S.msg='Не удалось сохранить';render()});
+function pick(x,n){if(!admin||x.tpl||!n||!x.a||!x.b)return;x.w=x.w===n?null:n;fix(T.m);saveT();render()}
+function draw(){const n=P.map(p=>p.name);for(let i=n.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[n[i],n[j]]=[n[j],n[i]]}
+ let size=2;while(size<n.length)size*=2;const s=[...n,...Array(size-n.length).fill(null)],m=[];
+ for(let i=0;i<size/2;i++){const a=s[i],b=s[size-1-i];m.push({r:0,i,a,b,w:a&&!b?a:b&&!a?b:null})}
+ for(let r=1,c=size/4;c>=1;r++,c/=2)for(let i=0;i<c;i++)m.push({r,i,a:null,b:null,w:null});
+ T.m=fix(m);T.cur=null;saveT();S.tab='bracket';render()}
+function addPlayer(){const n=(S.draft.newp||'').trim();if(!n)return;
+ if(P.some(p=>p.name.toLowerCase()===n.toLowerCase())){S.msg='Такой участник уже есть';render();return}
+ S.msg='';S.draft.newp='';db.collection('players').add({name:n,t:Date.now()}).catch(()=>{S.msg='Не удалось добавить игрока';render()});render()}
+function accept(a){if(!P.some(p=>p.name.toLowerCase()===a.name.toLowerCase()))db.collection('players').add({name:a.name,mmr:a.mmr||null,t:Date.now()});db.doc('applications/'+a.id).delete()}
+async function send(){const n=(S.draft.name||'').trim();if(!n){S.msg='Укажи ник или имя';render();return}
+ const mmr=parseInt(S.draft.mmr,10);if(!(mmr>0&&mmr<=20000)){S.msg='Укажи свой ММР цифрами';render();return}
+ if(!db){S.msg='Нет подключения. Обнови страницу.';render();return}
+ try{await db.collection('applications').add({name:n,mmr,contact:(S.draft.contact||'').trim(),note:(S.draft.note||'').trim(),t:Date.now()});S.sent=true;S.msg='';S.draft={};try{localStorage.setItem('cup-sent','1')}catch(e){}}
+ catch(e){S.msg='Не удалось отправить заявку. Попробуй ещё раз позже.'}render()}
+function saveSettings(){T.name=(D('tn',T.name)).trim()||'1X1 Random Cup';T.date=D('td',T.date).trim();T.desc=D('tdesc',T.desc).trim();T.open=D('open',T.open);
+ ['tn','td','tdesc','open'].forEach(k=>delete S.draft[k]);saveT();S.msg='Сохранено';render()}
+
+const slot=(x,n)=>{const c=['slot'];if(!n)c.push('tbd');if(x.w&&x.w===n)c.push('win');else if(x.w&&n)c.push('lose');if(admin&&x.a&&x.b&&n)c.push('pick');
+ return h('div',{class:c.join(' '),onclick:()=>pick(x,n)},n||(x.r===0?'BYE':'ожидается'))};
+function vBracket(){const R=Math.max(-1,...T.m.map(x=>x.r));
+ if(R<0)return h('div',{class:'empty'},'Сетка ещё не сформирована. Жеребьёвка скоро!');
+ const cols=[];for(let r=0;r<=R;r++)cols.push(h('div',{class:'col'},h('h3',{},rn(R-r)),h('div',{class:'ms'},T.m.filter(x=>x.r===r).sort((a,b)=>a.i-b.i).map(x=>h('div',{class:'match'},slot(x,x.a),slot(x,x.b))))));
+ const f=T.m.find(x=>x.r===R);
+ return h('div',{},f&&f.w?h('div',{class:'champ'},'🏆 Чемпион: '+f.w):null,admin?h('p',{class:'mut'},'Админ: нажми на имя игрока в паре, чтобы отметить победителя.'):null,h('div',{class:'bracket'},cols))}
+function vPlayers(){if(!P.length)return h('div',{class:'empty'},'Участников пока нет.');
+ return h('div',{class:'grid'},P.map((p,i)=>h('div',{class:'chip'},h('i',{},String(i+1).padStart(2,'0')),h('span',{},p.name),p.mmr?h('small',{class:'mut'},'ММР '+p.mmr):null)))}
+function tpl(){let n=16;while(n<P.length)n*=2;const m=[];for(let r=0,c=n/2;c>=1;r++,c/=2)for(let i=0;i<c;i++)m.push({r,i,a:null,b:null,w:null,tpl:1});const r0=m.filter(x=>x.r===0);P.forEach((p,k)=>{const x=r0[k>>1];if(k&1)x.b=p.name;else x.a=p.name});return m}
+function slot2(x,n){const c=['slot'];if(!n)c.push('tbd');if(x.w&&x.w===n)c.push('win');else if(x.w&&n)c.push('lose');if(admin&&x.a&&x.b&&n)c.push('pick');
+ return h('div',{class:c.join(' '),onclick:()=>pick(x,n),title:n||''},h('span',{class:'nm'},n||(x.tpl?'—':x.r===0?'BYE':'ожидается')),x.w&&n?h('span',{class:'tg'},x.w===n?'Выиграл':'Проиграл'):null)}
+const mbox=(x,cl)=>h('div',{class:'match '+cl},slot2(x,x.a),slot2(x,x.b));
+function vMain(){
+ const m=T.m.length?T.m:tpl(),R=Math.max(...m.map(x=>x.r));
+ const half=side=>{const cols=[];for(let r=0;r<R;r++){let ms=m.filter(x=>x.r===r).sort((a,b)=>a.i-b.i);const cnt=ms.length/2;ms=side==='L'?ms.slice(0,cnt):ms.slice(cnt);
+  const inn=side==='L'?'sl':'sr',out=side==='L'?'sr':'sl';
+  const cells=ms.map(x=>h('div',{class:'cell'},mbox(x,(r>0?inn:'')+' '+(r===R-1?out:''))));
+  let kids=cells;if(r<R-1){kids=[];for(let k=0;k<cells.length;k+=2)kids.push(h('div',{class:'pair '+side},cells[k],cells[k+1]))}
+  cols.push(h('div',{class:'bcol'},h('div',{class:'rl'},'Раунд '+(r+1)),kids))}
+  return side==='L'?cols:cols.reverse()};
+ const f=m.find(x=>x.r===R);
+ const fin=h('div',{class:'bcol fcol'},h('div',{class:'rl'},'Финал'),h('div',{class:'cell'},h('div',{class:'fw'},mbox(f,R>0?'sl sr':''))));
+ const body=R>0?[...half('L'),fin,...half('R')]:[fin];
+ return h('div',{},
+  f.w?h('div',{class:'champ'},'🏆 Чемпион: '+f.w):null,
+  admin?h('div',{class:'row',style:'margin-bottom:6px'},T.m.length?cbtn('shuf','🔀 Перемешать игроков',draw):h('button',{class:'btn',disabled:P.length<2,onclick:draw},'🔀 Перемешать игроков'),h('span',{class:'mut'},T.m.length?'Клик по имени в паре — победитель. Перемешивание сбросит результаты.':'Добавь участников в админке и нажми, чтобы собрать сетку.')):null,
+  !T.m.length?h('p',{class:'mut'},admin?'Это предпросмотр: игроки в порядке записи. Нажми «Перемешать игроков», чтобы провести жеребьёвку.':'Жеребьёвка ещё не проведена, игроки показаны в порядке записи.'):null,
+  h('div',{class:'tree'},body))}
+function vNow(){
+ if(!T.m.length)return h('div',{class:'empty'},'Сетка ещё не сформирована, раунд пока не начался.');
+ const R=Math.max(...T.m.map(x=>x.r));let r=-1;
+ for(let i=0;i<=R;i++){if(T.m.some(x=>x.r===i&&!x.w)){r=i;break}}
+ if(r<0){const f=T.m.find(x=>x.r===R);return h('div',{class:'card'},h('h2',{},'Турнир завершён'),h('div',{class:'champ'},'🏆 Чемпион: '+f.w))}
+ const ms=T.m.filter(x=>x.r===r).sort((a,b)=>a.i-b.i),done=ms.filter(x=>x.w).length;
+ const side=(x,n)=>h('div',{class:'ps'+(x.w&&x.w===n?' win':x.w&&n?' lose':'')+(admin&&x.a&&x.b&&n?' pick':''),onclick:()=>pick(x,n)},n||'ожидается');
+ const duel=x=>(!x.a||!x.b)?h('div',{class:'duel'},h('div',{class:'st'},'Проход'),h('b',{},x.w||'—'),h('span',{class:'mut'},' проходит дальше (BYE)')):
+  h('div',{class:'duel'},h('div',{class:'st'+(x.w?'':' live')},x.w?'Завершён':'Идёт дуэль'),h('div',{class:'vs'},side(x,x.a),h('i',{},'VS'),side(x,x.b)));
+ return h('div',{},h('div',{class:'rhead'},h('h2',{},r===R?'Финал':'Раунд '+(r+1)),h('span',{class:'mut'},'Сыграно '+done+' из '+ms.length)),
+  admin?h('p',{class:'mut'},'Админ: нажми на имя игрока, чтобы отметить победителя.'):null,
+  h('div',{class:'duels'},ms.map(duel)))}
+const rname=(r,R)=>r===R?'Финал':'Раунд '+(r+1);
+function curMatch(){if(T.cur){const c=T.m.find(x=>x.r===T.cur.r&&x.i===T.cur.i);if(c)return c}
+ return T.m.filter(x=>x.a&&x.b&&!x.w).sort((a,b)=>a.r-b.r||a.i-b.i)[0]||null}
+function vNow2(){
+ if(!T.m.length)return h('div',{class:'empty'},'Сетка ещё не сформирована, раунд пока не начался.');
+ const R=Math.max(...T.m.map(x=>x.r)),c=curMatch(),fin=T.m.find(x=>x.r===R);
+ const ps=(x,n)=>h('div',{class:'yp'+(x.w&&x.w===n?' w':x.w&&n?' l':'')+(admin&&n&&x.a&&x.b?' pick':''),onclick:()=>pick(x,n)},n||'ожидается');
+ const main=c?h('div',{},h('div',{class:'yt'},rname(c.r,R)),h('div',{class:'yvs'},ps(c,c.a),h('i',{},'VS'),ps(c,c.b)),h('div',{class:'yw'},c.w?'Победитель: '+c.w:'Идёт дуэль')):
+  h('div',{class:'yt'},fin.w?'🏆 Турнир завершён. Чемпион: '+fin.w:'Ждём следующую пару');
+ const vr=S.vr??(c?c.r:0);
+ const ctl=admin?h('section',{class:'card',style:'max-width:none;margin-top:16px'},h('h2',{},'Выбор текущей дуэли'),
+  h('p',{class:'mut'},'Выбери раунд и пару, которая дерётся сейчас. Посетители увидят её на жёлтом экране. Победителя можно отметить, нажав на имя в жёлтом блоке.'),
+  h('div',{class:'row',style:'margin-bottom:8px'},Array.from({length:R+1},(_,r)=>h('button',{class:'btn s'+(r===vr?'':' g'),onclick:()=>{S.vr=r;render()}},rname(r,R))),h('button',{class:'btn s g',onclick:()=>{T.cur=null;saveT();render()}},'Авто')),
+  T.m.filter(x=>x.r===vr&&x.a&&x.b).sort((a,b)=>a.i-b.i).map(x=>h('div',{class:'mrow'},h('span',{},h('b',{},x.a),' vs ',h('b',{},x.b),x.w?' · победил '+x.w:''),
+   h('button',{class:'btn s'+(c&&c.r===x.r&&c.i===x.i?'':' g'),onclick:()=>{T.cur={r:x.r,i:x.i};saveT();render()}},c&&c.r===x.r&&c.i===x.i?'Сейчас дерутся':'Выбрать')))):null;
+ const canFin=admin&&c&&c.a&&c.b&&!c.w;
+ const done=n=>{c.w=n;fix(T.m);saveT();S.fin=null;render()};
+ let modal=null;
+ if(canFin&&S.fin){const f=S.fin;
+  modal=h('div',{class:'ov'},h('div',{class:'md'},f.step===1?[h('h2',{},'Кто выиграл?'),h('div',{class:'opts'},[c.a,c.b].map(n=>h('button',{class:'btn big',onclick:()=>{S.fin={step:2,n};render()}},n))),h('button',{class:'btn g',onclick:()=>{S.fin=null;render()}},'Отмена')]:[h('h2',{},'Вы уверены?'),h('p',{},'Победитель: ',h('b',{},f.n)),h('div',{class:'opts'},h('button',{class:'btn big ok',onclick:()=>done(f.n)},'Да'),h('button',{class:'btn big no',onclick:()=>{S.fin={step:1};render()}},'Нет'))]))}
+ return h('div',{},h('div',{class:'yel'},main),canFin?h('div',{style:'margin-top:16px;text-align:center'},h('button',{class:'btn big',onclick:()=>{S.fin={step:1};render()}},'Завершить раунд')):null,ctl,modal)}
+function login(){S.msg='';auth.signInWithEmailAndPassword((S.draft.le||'').trim(),S.draft.lp||'').then(()=>{S.draft.lp=''}).catch(()=>{S.msg='Неверный email или пароль';render()})}
+function vLogin(){return h('div',{class:'card'},h('h2',{},'Вход для организатора'),field('Email','le'),h('label',{class:'f'},'Пароль',h('input',{type:'password','data-k':'lp',value:D('lp'),oninput:e=>S.draft.lp=e.target.value,onkeydown:e=>{if(e.key==='Enter')login()}})),h('button',{class:'btn',onclick:login},'Войти'),S.msg?h('p',{class:'err'},S.msg):null)}
+function vApply(){
+ if(!T.open)return h('div',{class:'empty'},'Приём заявок закрыт.');
+ if(S.sent)return h('div',{class:'card'},h('h2',{},'Заявка отправлена ✔'),h('p',{class:'mut'},'Организатор рассмотрит её и добавит тебя в список участников.'));
+ return h('div',{class:'card'},h('h2',{},'Подать заявку'),field('Ник / имя *','name'),h('label',{class:'f'},'ММР (числом) *',h('input',{'data-k':'mmr',inputmode:'numeric',placeholder:'например, 4500',value:D('mmr'),oninput:e=>{e.target.value=e.target.value.replace(/\D/g,'');S.draft.mmr=e.target.value}})),field('Контакт (Discord или Telegram)','contact'),field('Комментарий','note','textarea'),h('button',{class:'btn',onclick:send},'Отправить заявку'),S.msg?h('p',{class:'err'},S.msg):null)}
+function vRules(){const pr=(p,x,t)=>h('div',{class:'pr'},h('b',{},x),h('div',{},h('b',{style:'font-size:18px;color:var(--tx);min-width:0'},p),h('div',{class:'mut'},t)));
+ return h('div',{class:'stack'},
+  h('section',{class:'card'},h('h2',{},'Призовые места'),h('p',{class:'mut'},'Выплаты получают только места с 1 по 4. Множитель считается от суммы, которую вы внесли.'),
+   pr('1 место','X4','вы получаете в 4 раза больше своей суммы'),pr('2 место','X3','вы получаете в 3 раза больше своей суммы'),pr('3 место','X2','вы получаете в 2 раза больше своей суммы'),pr('4 место','X1','вы забираете свою сумму обратно')),
+  h('section',{class:'card'},h('h2',{},'Важно'),h('ul',{class:'rules'},
+   h('li',{},'Выигрывают только участники, занявшие места 1–4.'),
+   h('li',{},'Если вы заняли место ниже 4-го, организатор вам ничего не должен.'),
+   h('li',{},'Формат: сетка на выбывание, пары определяются случайной жеребьёвкой.'),
+   h('li',{},'Чтобы участвовать, подайте заявку на вкладке «Заявка» и дождитесь подтверждения организатора.'))))}
+function vAdmin(){const sec=(t,...c)=>h('section',{class:'card'},h('h2',{},t),...c);
+ return h('div',{class:'stack'},
+  h('div',{class:'row'},h('span',{class:'mut'},'Вы вошли как организатор'),h('button',{class:'btn g s',onclick:()=>auth.signOut()},'Выйти')),
+  sec('Турнир',field('Название','tn','input',T.name),field('Дата и время','td','input',T.date),field('Описание и правила','tdesc','textarea',T.desc),
+   h('label',{class:'chk'},h('input',{type:'checkbox',checked:D('open',T.open),onchange:e=>S.draft.open=e.target.checked}),'Приём заявок открыт'),
+   h('button',{class:'btn',onclick:saveSettings},'Сохранить'),S.msg?h('span',{class:'mut'},' '+S.msg):null),
+  sec('Участники',h('div',{class:'big'},String(P.length),h('span',{},' в списке · заявок в ожидании: '+A.length)),h('div',{class:'row',style:'margin-top:14px'},h('input',{'data-k':'newp',placeholder:'Ник игрока',value:D('newp'),oninput:e=>S.draft.newp=e.target.value,onkeydown:e=>{if(e.key==='Enter')addPlayer()}}),h('button',{class:'btn',onclick:addPlayer},'Добавить')),
+   h('div',{class:'grid',style:'margin-top:14px'},P.map((p,i)=>h('div',{class:'chip'},h('i',{},String(i+1).padStart(2,'0')),h('span',{},p.name+(p.mmr?' · '+p.mmr:'')),h('button',{class:'btn g s',onclick:()=>db.doc('players/'+p.id).delete()},'✕'))))),
+  sec('Заявки ('+A.length+')',A.length?A.map(a=>h('div',{class:'app'},h('div',{},h('b',{},a.name),h('div',{class:'mut'},[a.mmr?'ММР '+a.mmr:'',a.contact,a.note].filter(Boolean).join(' · '))),h('div',{class:'row'},h('button',{class:'btn s',onclick:()=>accept(a)},'Принять'),h('button',{class:'btn g s',onclick:()=>db.doc('applications/'+a.id).delete()},'Отклонить')))):h('p',{class:'mut'},'Новых заявок нет.')),
+  sec('Сетка',h('p',{class:'mut'},'Жеребьёвка случайно расставляет всех участников из списка. Если игроков не степень двойки, часть получит проход (BYE).'),
+   h('div',{class:'row'},T.m.length?cbtn('draw','Новая жеребьёвка',draw):h('button',{class:'btn',disabled:P.length<2,onclick:draw},'Жеребьёвка'),T.m.length?cbtn('reset','Сбросить сетку',()=>{T.m=[];T.cur=null;saveT()},'btn g'):null))
+ )}
+
+function render(){
+ const ae=document.activeElement,k=ae&&ae.dataset&&ae.dataset.k,ss=ae&&ae.selectionStart;
+ document.getElementById('t').textContent=T.name;document.title=T.name;
+ document.getElementById('desc').textContent=T.desc||'';
+ document.getElementById('meta').replaceChildren(...[T.date&&h('span',{},'📅 ',h('b',{},T.date)),h('span',{},'👥 ',h('b',{},String(P.length)),' участников'),h('span',{},T.open?'Заявки открыты':'Заявки закрыты')].filter(Boolean));
+ const items=[['bracket','Сетка'],['now','Текущий раунд'],['players','Участники'],['rules','Правила'],['apply','Заявка']];items.push(admin?['admin','Админ']:['login','Вход']);
+ tabs.replaceChildren(...items.map(([id,l])=>h('button',{class:S.tab===id?'on':'',onclick:()=>{S.tab=id;S.msg='';render()}},l)));
+ let v;
+ if(!ready)v=h('div',{class:'empty'},'Загрузка…');
+ else if(fail||!db)v=h('div',{class:'empty'},'Нет подключения к базе данных. Проверь настройки Firebase в index.html.');
+ else v=S.tab==='login'&&!admin?vLogin():S.tab==='admin'&&admin?vAdmin():S.tab==='now'?vNow2():S.tab==='players'?vPlayers():S.tab==='rules'?vRules():S.tab==='apply'?vApply():vMain();
+ view.replaceChildren(v);
+ if(k){const n=view.querySelector('[data-k="'+k+'"]');if(n){n.focus();try{n.setSelectionRange(ss,ss)}catch(e){}}}
+}
+render();
+setTimeout(()=>{if(!ready){ready=true;fail=true;render()}},10000);
+(async()=>{
+ if(FIREBASE_CONFIG.apiKey.startsWith('ВСТАВЬ')){ready=true;fail=true;render();return}
+ let fdb;
+ try{firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore();window.auth=firebase.auth()}catch(e){ready=true;fail=true;render();return}
+ db={doc:p=>({set:v=>fdb.doc(p).set(v),delete:()=>fdb.doc(p).delete()}),collection:n=>({add:v=>fdb.collection(n).add(v)})};
+ let unsubA=null;
+ auth.onAuthStateChanged(u=>{admin=!!(u&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());
+  if(unsubA){unsubA();unsubA=null}A=[];
+  if(admin)unsubA=fdb.collection('applications').onSnapshot(s=>{A=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.t-b.t);render()},()=>{});
+  if(admin&&S.tab==='login')S.tab='admin';if(!admin&&S.tab==='admin')S.tab='bracket';S.msg='';render()});
+ fdb.doc('cup/main').onSnapshot(s=>{if(s.exists){T={...T,...s.data()};T.m=fix(T.m||[])}ready=true;fail=false;render()},()=>{ready=true;fail=true;render()});
+ fdb.collection('players').onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.t-b.t);render()},()=>{});
+})();
+</script>
+</body>
+</html>
